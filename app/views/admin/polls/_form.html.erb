@@ -1,0 +1,38 @@
+<div class="card border-0 shadow-sm animate-fade-in mx-auto" style="max-width: 600px;">
+  <div class="card-header bg-white border-0 p-4 pb-0">
+    <h4 class="fw-bold mb-0"><%= @poll.new_record? ? "Create New Poll" : "Edit Poll" %></h4>
+  </div>
+  <div class="card-body p-4">
+    <%= form_with(model: [:admin, @poll], local: true) do |f| %>
+      <% if @poll.errors.any? %>
+        <div class="alert alert-danger">
+          <ul class="mb-0">
+            <% @poll.errors.full_messages.each do |msg| %>
+              <li><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="mb-4">
+        <%= f.label :title, class: "form-label fw-bold" %>
+        <%= f.text_field :title, class: "form-control p-3 rounded-3", placeholder: "e.g. Community Garden Election" %>
+      </div>
+
+      <div class="mb-4">
+        <%= f.label :description, class: "form-label fw-bold" %>
+        <%= f.text_area :description, class: "form-control p-3 rounded-3", rows: 4, placeholder: "Describe the purpose of this poll..." %>
+      </div>
+
+      <div class="mb-4">
+        <%= f.label :status, class: "form-label fw-bold" %>
+        <%= f.select :status, Poll.statuses.keys.map { |s| [s.capitalize, s] }, {}, { class: "form-select p-3 rounded-3" } %>
+      </div>
+
+      <div class="d-grid gap-2 mt-5">
+        <%= f.submit class: "btn btn-primary btn-lg py-3 rounded-3 shadow-sm" %>
+        <%= link_to "Cancel", admin_dashboard_path, class: "btn btn-link text-muted" %>
+      </div>
+    <% end %>
+  </div>
+</div>

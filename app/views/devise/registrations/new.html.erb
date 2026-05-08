@@ -1,0 +1,41 @@
+<div class="card border-0 shadow animate-fade-in mx-auto mt-5" style="max-width: 450px; border-radius: 2rem;">
+  <div class="card-body p-5">
+    <div class="text-center mb-5">
+      <div class="bg-primary-soft d-inline-flex p-3 rounded-circle mb-3">
+        <i class="bi bi-person-plus text-primary fs-1"></i>
+      </div>
+      <h2 class="fw-800">Create Account</h2>
+      <p class="text-muted">Register to join our community voting</p>
+    </div>
+
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+
+      <div class="mb-4">
+        <%= f.label :email, class: "form-label fw-bold small text-uppercase" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control p-3 rounded-3", placeholder: "email@example.com" %>
+      </div>
+
+      <div class="mb-4">
+        <%= f.label :password, class: "form-label fw-bold small text-uppercase" %>
+        <% if @minimum_password_length %>
+        <em class="small text-muted">(<%= @minimum_password_length %> characters minimum)</em>
+        <% end %>
+        <%= f.password_field :password, autocomplete: "new-password", class: "form-control p-3 rounded-3", placeholder: "••••••••" %>
+      </div>
+
+      <div class="mb-4">
+        <%= f.label :password_confirmation, class: "form-label fw-bold small text-uppercase" %>
+        <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-control p-3 rounded-3", placeholder: "••••••••" %>
+      </div>
+
+      <div class="d-grid gap-2 mt-5">
+        <%= f.submit "Sign up", class: "btn btn-primary btn-lg py-3 rounded-3 shadow-sm fw-bold" %>
+      </div>
+    <% end %>
+
+    <div class="mt-5 text-center">
+      <%= render "devise/shared/links" %>
+    </div>
+  </div>
+</div>

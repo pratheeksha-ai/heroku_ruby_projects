@@ -1,0 +1,48 @@
+<div class="mb-5 animate-fade-in">
+  <h1 class="display-5 fw-800 mb-2">Live Polls</h1>
+  <p class="text-muted fs-5">Choose a poll to make your voice heard in the community.</p>
+</div>
+
+<div class="row g-4">
+  <% @polls.each do |poll| %>
+    <div class="col-md-6 col-lg-4 animate-fade-in">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body d-flex flex-column p-4">
+          <div class="mb-3">
+            <span class="badge bg-primary-soft text-primary rounded-pill px-3 py-2">
+              <i class="bi bi-people me-1"></i> <%= poll.candidates.count %> Candidates
+            </span>
+          </div>
+          <h3 class="fw-bold mb-3"><%= poll.title %></h3>
+          <p class="text-muted flex-grow-1"><%= truncate(poll.description, length: 100) %></p>
+          <div class="mt-4">
+            <%= link_to poll_path(poll), class: "btn #{poll.active? ? 'btn-primary' : 'btn-outline-secondary'} w-100 shadow-sm" do %>
+              <span><%= poll.active? ? "Enter Vote" : "View Results" %></span>
+              <i class="bi <%= poll.active? ? 'bi-arrow-right' : 'bi-graph-up' %> ms-1"></i>
+            <% end %>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-0 px-4 pb-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+              <i class="bi bi-check2-circle me-1"></i> <%= poll.votes.count %> votes cast
+            </small>
+            <small class="badge <%= poll.active? ? 'bg-success text-white' : 'bg-secondary text-white' %>">
+              <%= poll.status.capitalize %>
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <% if @polls.empty? %>
+    <div class="col-12 text-center py-5">
+      <div class="p-5 bg-white rounded-4 shadow-sm">
+        <i class="bi bi-inbox display-1 text-muted"></i>
+        <h2 class="mt-3 fw-bold">No active polls found</h2>
+        <p class="text-muted">Check back later for new voting opportunities.</p>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,180 @@
+<div class="row g-5">
+  <div class="col-lg-7 animate-fade-in">
+    <div class="mb-4">
+      <%= link_to root_path, class: "text-decoration-none text-muted d-inline-flex align-items-center mb-3" do %>
+        <i class="bi bi-chevron-left me-1"></i> Back to Polls
+      <% end %>
+      <h1 class="display-6 fw-800 mb-3"><%= @poll.title %></h1>
+      <p class="fs-5 text-muted"><%= @poll.description %></p>
+    </div>
+
+    <div class="card border-0 shadow-sm overflow-hidden">
+      <div class="card-header bg-white border-0 p-4 pb-0">
+        <h4 class="fw-bold mb-0">Cast Your Vote</h4>
+      </div>
+      <div class="card-body p-4">
+        <% if @vote %>
+          <div class="alert bg-primary-soft text-primary border-0 p-4 rounded-4 mb-0">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-check-circle-fill fs-1 me-3"></i>
+              <div>
+                <h5 class="fw-bold mb-1">Thank you for voting!</h5>
+                <p class="mb-0 opacity-75">You have already cast your vote for <strong><%= @vote.candidate.name %></strong> in this poll.</p>
+              </div>
+            </div>
+          </div>
+        <% elsif current_user.admin? %>
+          <div class="alert alert-info border-0 p-4 rounded-4 mb-0">
+            <h5 class="fw-bold">Admin View</h5>
+            <p class="mb-0">As an administrator, you can view this poll but are not eligible to vote.</p>
+          </div>
+        <% elsif @poll.closed? %>
+          <div class="alert alert-secondary border-0 p-4 rounded-4 mb-0">
+            <h5 class="fw-bold">Poll Closed</h5>
+            <p class="mb-0">This poll is no longer accepting votes.</p>
+          </div>
+        <% else %>
+          <%= form_with(model: [@poll, Vote.new], local: true) do |f| %>
+            <div class="d-grid gap-3">
+              <% @poll.candidates.each do |candidate| %>
+                <label class="vote-option-label">
+                  <%= f.radio_button :candidate_id, candidate.id, class: "btn-check", required: true %>
+                  <div class="btn btn-outline-primary w-100 p-4 text-start d-flex justify-content-between align-items-center rounded-4 transition-all">
+                    <span class="fs-5 fw-600"><%= candidate.name %></span>
+                    <i class="bi bi-circle check-icon fs-4"></i>
+                  </div>
+                </label>
+              <% end %>
+            </div>
+            <div class="mt-5">
+              <%= f.submit "Submit My Vote", class: "btn btn-primary btn-lg w-100 py-3 rounded-4 shadow-sm" %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5 animate-fade-in" style="animation-delay: 0.2s;">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white border-0 p-4 pb-0">
+        <h4 class="fw-bold mb-0">Poll Information</h4>
+      </div>
+      <div class="card-body p-4">
+        <% if @poll.closed? %>
+          <% max_votes = @poll.candidates.map { |c| c.votes.count }.max %>
+          <% winners = @poll.candidates.select { |c| c.votes.count == max_votes && max_votes > 0 } %>
+
+          <div class="text-center mb-5 animate-bounce">
+            <% if winners.any? %>
+              <div class="bg-warning-soft d-inline-flex p-4 rounded-circle mb-3 border border-warning border-opacity-25 shadow-sm">
+                <i class="bi bi-trophy text-warning display-4"></i>
+              </div>
+              <h2 class="fw-800 mb-1">We Have a Winner!</h2>
+              <p class="text-muted"><%= winners.map(&:name).to_sentence %> achieved the highest votes.</p>
+            <% else %>
+              <div class="bg-secondary-soft d-inline-flex p-4 rounded-circle mb-3">
+                <i class="bi bi-info-circle text-secondary display-4"></i>
+              </div>
+              <h2 class="fw-800 mb-1">No Winner</h2>
+              <p class="text-muted">No votes were cast in this poll.</p>
+            <% end %>
+          </div>
+
+          <div class="d-flex align-items-center mb-4 pt-3 border-top">
+            <div class="bg-primary-soft p-3 rounded-4 me-3">
+              <i class="bi bi-graph-up text-primary fs-3"></i>
+            </div>
+            <div>
+              <h1 class="h3 fw-800 mb-0"><%= @poll.votes.count %></h1>
+              <p class="text-muted mb-0 fw-600 small">Total Participation</p>
+            </div>
+          </div>
+
+          <h5 class="fw-bold mb-4">Final Results</h5>
+          <div class="results-list">
+            <% total_votes = @poll.votes.count %>
+            <% @poll.candidates.order(name: :asc).each do |candidate| %>
+              <% count = candidate.votes.count %>
+              <% percentage = total_votes > 0 ? (count.to_f / total_votes * 100).round(1) : 0 %>
+              <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-bold"><%= candidate.name %></span>
+                  <span class="text-muted small fw-600"><%= count %> votes (<%= percentage %>%)</span>
+                </div>
+                <div class="progress rounded-pill shadow-sm" style="height: 12px;">
+                  <div class="progress-bar rounded-pill" role="progressbar" style="width: <%= percentage %>%" aria-valuenow="<%= percentage %>" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-5">
+            <div class="bg-primary-soft d-inline-flex p-4 rounded-circle mb-4">
+              <i class="bi bi-clock-history text-primary display-4"></i>
+            </div>
+            <h5 class="fw-bold">Results are Hidden</h5>
+            <p class="text-muted mb-0">Final results will be revealed once the poll is closed by the administrator.</p>
+          </div>
+          
+          <div class="mt-5 pt-4 border-top">
+            <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+              <span>Current Status:</span>
+              <span class="badge bg-success text-white rounded-pill px-3">Active</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center small text-muted">
+              <span>Participation:</span>
+              <span><%= @poll.votes.count %> voters have participated</span>
+            </div>
+          </div>
+        <% end %>
+        
+        <% if @poll.closed? %>
+          <div class="mt-5 pt-4 border-top">
+            <div class="d-flex justify-content-between align-items-center small text-muted">
+              <span>Poll Status:</span>
+              <span class="badge bg-secondary text-white rounded-pill px-3 py-2">
+                Closed
+              </span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .vote-option-label .btn-check:checked + .btn {
+    background-color: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+  }
+  
+  .vote-option-label .btn-check:checked + .btn .check-icon::before {
+    content: "\F26E"; /* bi-check-circle-fill */
+  }
+  
+  .vote-option-label .btn:hover {
+    transform: translateY(-2px);
+    background-color: #f8fafc;
+  }
+  
+  .fw-800 { font-weight: 800; }
+  .fw-600 { font-weight: 600; }
+  .bg-primary-soft { background-color: rgba(99, 102, 241, 0.1); }
+  .bg-warning-soft { background-color: rgba(245, 158, 11, 0.1); }
+  .bg-secondary-soft { background-color: rgba(100, 116, 139, 0.1); }
+  .transition-all { transition: all 0.3s ease; }
+  
+  @keyframes bounce-subtle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  
+  .animate-bounce {
+    animation: bounce-subtle 2s infinite;
+  }
+</style>

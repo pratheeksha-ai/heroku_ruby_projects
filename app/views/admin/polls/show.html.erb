@@ -1,0 +1,111 @@
+<div class="mb-5 animate-fade-in">
+  <%= link_to admin_dashboard_path, class: "text-decoration-none text-muted d-inline-flex align-items-center mb-3" do %>
+    <i class="bi bi-chevron-left me-1"></i> Back to Dashboard
+  <% end %>
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h1 class="display-6 fw-800 mb-2"><%= @poll.title %></h1>
+      <p class="text-muted"><%= @poll.description %></p>
+      <span class="badge <%= @poll.active? ? 'bg-success' : 'bg-secondary' %> rounded-pill px-3 py-2">
+        <%= @poll.status.capitalize %>
+      </span>
+    </div>
+    <div class="d-flex gap-2">
+      <%= link_to edit_admin_poll_path(@poll), class: "btn btn-outline-secondary" do %>
+        <i class="bi bi-pencil"></i> Edit Poll
+      <% end %>
+      <%= link_to new_admin_poll_candidate_path(@poll), class: "btn btn-primary" do %>
+        <i class="bi bi-plus-lg"></i> Add Candidate
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 animate-fade-in">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-0 p-4 pb-0">
+        <h4 class="fw-bold mb-0">Candidates List</h4>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr class="bg-light">
+                <th class="px-4 py-3 border-0">Name</th>
+                <th class="py-3 border-0">Votes Received</th>
+                <th class="px-4 py-3 border-0 text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @poll.candidates.each do |candidate| %>
+                <tr>
+                  <td class="px-4 py-3 fw-bold"><%= candidate.name %></td>
+                  <td class="py-3">
+                    <span class="badge bg-primary-soft text-primary rounded-pill px-3">
+                      <%= candidate.votes.count %> votes
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-end">
+                    <div class="btn-group">
+                      <%= link_to edit_admin_candidate_path(candidate), class: "btn btn-sm btn-outline-secondary" do %>
+                        <i class="bi bi-pencil"></i>
+                      <% end %>
+                      <%= button_to admin_candidate_path(candidate), method: :delete, data: { turbo_confirm: "Remove candidate?" }, class: "btn btn-sm btn-outline-danger" do %>
+                        <i class="bi bi-trash"></i>
+                      <% end %>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+              <% if @poll.candidates.empty? %>
+                <tr>
+                  <td colspan="3" class="text-center py-5 text-muted">No candidates added yet.</td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm bg-primary text-white p-4">
+      <h4 class="fw-bold mb-4">Poll Insights</h4>
+      <% if @poll.closed? %>
+        <div class="mb-4">
+          <label class="text-white-50 small fw-bold text-uppercase d-block mb-1">Total Votes</label>
+          <div class="h2 fw-800"><%= @poll.votes.count %></div>
+        </div>
+        <div>
+          <label class="text-white-50 small fw-bold text-uppercase d-block mb-1">Top Candidate(s)</label>
+          <% if @poll.candidates.any? %>
+            <% max_votes = @poll.candidates.map { |c| c.votes.count }.max %>
+            <% winners = @poll.candidates.select { |c| c.votes.count == max_votes && max_votes > 0 } %>
+            <% if winners.any? %>
+              <div class="h4 fw-bold"><%= winners.map(&:name).join(", ") %></div>
+              <% if winners.size > 1 %><small class="text-white-50">(It's a tie!)</small><% end %>
+            <% else %>
+              <div class="h4 fw-bold">No votes yet</div>
+            <% end %>
+          <% else %>
+            <div class="h4 fw-bold">N/A</div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-4">
+          <i class="bi bi-eye-slash display-4 mb-3 d-block opacity-50"></i>
+          <h5 class="fw-bold">Results Hidden</h5>
+          <p class="small text-white-50">Results will be calculated once you close this poll.</p>
+        </div>
+        <div class="mt-3 border-top border-white border-opacity-25 pt-3">
+          <div class="d-flex justify-content-between small">
+            <span>Voter Turnout:</span>
+            <span class="fw-bold"><%= @poll.votes.count %> users</span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

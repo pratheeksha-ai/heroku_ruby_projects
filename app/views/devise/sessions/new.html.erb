@@ -1,0 +1,38 @@
+<div class="card border-0 shadow animate-fade-in mx-auto mt-5" style="max-width: 450px; border-radius: 2rem;">
+  <div class="card-body p-5">
+    <div class="text-center mb-5">
+      <div class="bg-primary-soft d-inline-flex p-3 rounded-circle mb-3">
+        <i class="bi bi-shield-lock text-primary fs-1"></i>
+      </div>
+      <h2 class="fw-800">Welcome Back</h2>
+      <p class="text-muted">Sign in to cast your secure vote</p>
+    </div>
+
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+      <div class="mb-4">
+        <%= f.label :email, class: "form-label fw-bold small text-uppercase" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control p-3 rounded-3", placeholder: "email@example.com" %>
+      </div>
+
+      <div class="mb-4">
+        <%= f.label :password, class: "form-label fw-bold small text-uppercase" %>
+        <%= f.password_field :password, autocomplete: "current-password", class: "form-control p-3 rounded-3", placeholder: "••••••••" %>
+      </div>
+
+      <% if devise_mapping.rememberable? %>
+        <div class="mb-4 form-check">
+          <%= f.check_box :remember_me, class: "form-check-input" %>
+          <%= f.label :remember_me, class: "form-check-label text-muted small" %>
+        </div>
+      <% end %>
+
+      <div class="d-grid gap-2 mt-5">
+        <%= f.submit "Log in", class: "btn btn-primary btn-lg py-3 rounded-3 shadow-sm fw-bold" %>
+      </div>
+    <% end %>
+
+    <div class="mt-5 text-center">
+      <%= render "devise/shared/links" %>
+    </div>
+  </div>
+</div>
